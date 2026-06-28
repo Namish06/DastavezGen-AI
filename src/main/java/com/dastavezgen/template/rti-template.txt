@@ -1,0 +1,56 @@
+RIGHT TO INFORMATION ACT, 2005
+
+Date: {{date}}
+
+To,
+
+The Public Information Officer
+
+{{department}}
+
+{{departmentAddress}}
+
+Subject:
+{{subject}}
+
+1. Name of Applicant:
+{{applicantName}}
+
+2. Address for Correspondence:
+{{address}}
+
+3. Contact Details
+
+Phone:
+{{phone}}
+
+Email:
+{{email}}
+
+4. Details of Information Required
+
+(a) Concerned Department
+
+{{department}}
+
+(b) Information Requested
+
+{{informationRequired}}
+
+(c) Period
+
+{{period}}
+
+5. Declaration
+
+I hereby declare that the information sought pertains to your office and is true to the best of my knowledge.
+
+Place:
+{{place}}
+
+Date:
+{{date}}
+
+Signature
+
+{{applicantName}}
