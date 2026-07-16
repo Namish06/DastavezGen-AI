@@ -9,6 +9,8 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.io.IOException;
+
 @RestController
 @RequestMapping("/api/rti")
 public class RtiController {
@@ -27,7 +29,7 @@ public class RtiController {
     }
     @PostMapping("/pdf")
     public ResponseEntity<byte[]> generatePdf(
-            @Valid @RequestBody RtiRequest request){
+            @Valid @RequestBody RtiRequest request) throws IOException {
 
         byte[] pdf = rtiService.generateRtiPdf(request);
 

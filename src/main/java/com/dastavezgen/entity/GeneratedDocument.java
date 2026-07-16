@@ -12,13 +12,14 @@ public class GeneratedDocument {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(nullable = false)
     private String title;
 
     @Enumerated(EnumType.STRING)
     private DocumentType documentType;
-
+    @Column(nullable = false)
     private LocalDateTime generatedAt;
-
+    @Column(nullable = false)
     private String filePath;
 
     @ManyToOne(fetch = FetchType.LAZY)
