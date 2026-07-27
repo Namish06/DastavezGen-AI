@@ -1,12 +1,15 @@
 package com.dastavezgen.service;
-
+import com.dastavezgen.entity.User;
 import com.dastavezgen.dto.response.DocumentResponse;
 import com.dastavezgen.entity.DocumentType;
 import com.dastavezgen.entity.GeneratedDocument;
+import com.dastavezgen.exception.DocumentAccessDeniedException;
+import com.dastavezgen.exception.DocumentNotFoundException;
 import com.dastavezgen.repository.GeneratedDocumentRepository;
 import com.dastavezgen.storage.FileStorageService;
 import org.springframework.stereotype.Service;
-
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -24,25 +27,34 @@ public class DocumentService {
         this.fileStorageService = fileStorageService;
     }
 
-    public GeneratedDocument saveDocument(String title,
-                                          DocumentType type,
-                                          String filePath) {
+    public GeneratedDocument saveDocument(
+            String title,
+            DocumentType type,
+            String filePath) {
+
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        User currentUser = (User) authentication.getPrincipal();
 
         GeneratedDocument document = new GeneratedDocument();
 
         document.setTitle(title);
-
         document.setDocumentType(type);
-
         document.setGeneratedAt(LocalDateTime.now());
-
         document.setFilePath(filePath);
+        document.setUser(currentUser);
 
         return repository.save(document);
     }
     public List<DocumentResponse> getAllDocuments() {
 
-        return repository.findAll()
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        User currentUser = (User) authentication.getPrincipal();
+
+        return repository.findByUser(currentUser)
                 .stream()
                 .map(document -> new DocumentResponse(
                         document.getId(),
@@ -51,20 +63,43 @@ public class DocumentService {
                         document.getGeneratedAt()
                 ))
                 .toList();
-
     }
-    public GeneratedDocument getDocument(Long id) {
+    public DocumentResponse getDocument(Long id) {
 
-        return repository.findById(id)
-                .orElseThrow(() ->
-                        new RuntimeException("Document not found"));
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
 
-    }
-    public byte[] downloadDocument(Long id) throws IOException {
+        User currentUser = (User) authentication.getPrincipal();
 
         GeneratedDocument document = repository.findById(id)
                 .orElseThrow(() ->
                         new RuntimeException("Document not found"));
+
+        if (!document.getUser().getId().equals(currentUser.getId())) {
+            throw new RuntimeException("Access Denied");
+        }
+
+        return new DocumentResponse(
+                document.getId(),
+                document.getTitle(),
+                document.getDocumentType(),
+                document.getGeneratedAt()
+        );
+    }
+    public byte[] downloadDocument(Long id) throws IOException {
+
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        User currentUser = (User) authentication.getPrincipal();
+
+        GeneratedDocument document = repository.findById(id)
+                .orElseThrow(() ->
+                        new DocumentNotFoundException("Document not found"));
+
+        if (!document.getUser().getId().equals(currentUser.getId())) {
+            throw new DocumentAccessDeniedException("Access Denied");
+        }
 
         return fileStorageService.readFile(document.getFilePath());
 

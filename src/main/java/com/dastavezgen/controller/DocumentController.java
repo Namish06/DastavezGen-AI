@@ -29,6 +29,12 @@ public class DocumentController {
         return documentService.getAllDocuments();
 
     }
+    @GetMapping("/{id}")
+    public DocumentResponse getDocument(@PathVariable Long id) {
+
+        return documentService.getDocument(id);
+
+    }
     @GetMapping("/{id}/download")
     public ResponseEntity<byte[]> downloadDocument(
             @PathVariable Long id)

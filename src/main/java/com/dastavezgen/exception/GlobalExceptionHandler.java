@@ -40,4 +40,22 @@ public class GlobalExceptionHandler {
                 "message", ex.getMessage()
         );
     }
+    @ExceptionHandler(DocumentNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public Map<String, String> handleDocumentNotFound(
+            DocumentNotFoundException ex) {
+
+        return Map.of(
+                "message", ex.getMessage()
+        );
+    }
+    @ExceptionHandler(DocumentAccessDeniedException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public Map<String, String> handleDocumentAccessDenied(
+            DocumentAccessDeniedException ex) {
+
+        return Map.of(
+                "message", ex.getMessage()
+        );
+    }
 }
